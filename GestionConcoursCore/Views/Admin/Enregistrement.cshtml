@@ -1,0 +1,155 @@
+﻿@using NonFactors.Mvc.Grid
+@model IEnumerable<GestionConcoursCore.Models.ListEnregistrement>
+
+@{
+    ViewData["Title"] = "Enregistrement des Candidats";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<head>
+    <link href="~/css/mvc-grid/mvc-grid.css" rel="stylesheet" />
+</head>
+
+<div class="container mt-4">
+    <h2>Liste des Candidats Convoqués</h2>
+
+    <!-- Formulaire de filtre -->
+    <form method="get" action="@Url.Action("Enregistrement", "Admin")">
+        <div class="form-group row">
+            <label class="col-md-4 col-form-label">Niveau :</label>
+            <div class="col-md-8">
+                <select class="form-control" name="niveau">
+                    <option value="0" selected>Choisir le niveau</option>
+                    <option value="3">3ème Année</option>
+                    <option value="4">4ème Année</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-md-4 col-form-label">Filière :</label>
+            <div class="col-md-8">
+                <select class="form-control" name="filiere">
+                    <option value="" selected>Choisir la filière</option>
+                    <option value="Informatique">Informatique</option>
+                    <option value="GTR">GTR</option>
+                    <option value="Industriel">Industriel</option>
+                    <option value="GPMC">GPMC</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+        </div>
+
+    </form>
+
+    <!-- Bouton pour exporter en Excel -->
+    <div class="mt-4">
+        <button id="exportExcel" class="btn btn-success">Exporter les Présents en Excel</button>
+    </div>
+
+    <!-- Tableau MVC Grid -->
+    <div class="mt-4">
+        @(Html
+            .Grid(Model)
+            .Build(columns =>
+            {
+                columns.Add(m => m.Nom).Titled("Nom").Sortable(true).Filterable(true);
+                columns.Add(m => m.Prenom).Titled("Prénom").Sortable(true).Filterable(true);
+                columns.Add(m => m.Sexe).Titled("Sexe").Sortable(true).Filterable(true);
+                columns.Add(m => m.Filiere).Titled("Filière").Sortable(true).Filterable(true);
+                columns.Add(m => m.Cin).Titled("CIN").Sortable(true).Filterable(true);
+                columns.Add(m => m.Num_dossier)
+                .Titled("Numéro Dossier")
+                .Sortable(true)
+                .RenderedAs(m => m.Num_dossier == 0 ? "Non attribué" : m.Num_dossier.ToString());
+                columns.Add(m => m.Presence)
+                .Titled("Présence")
+                .RenderedAs(m => m.Presence ? "Oui" : "Non"); // Affiche "Oui" ou "Non"
+                columns.Add(m => m.Cin)
+                .Titled("Action")
+                .RenderedAs(m => $"<button class='btn btn-success btn-presence' data-cin='{m.Cin}'>Marquer Présence</button>")
+                .Encoded(false);
+            })
+            .Empty("Aucun candidat trouvé.")
+            .Pageable(pager =>
+            {
+                pager.RowsPerPage = 10;
+            })
+            .Filterable()
+            .Sortable()
+            .Id("mvc-grid")
+            )
+    </div>
+</div>
+
+<!-- JavaScript et bibliothèque SheetJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="~/js/mvc-grid/mvc-grid.js"></script>
+<script>
+        $(document).ready(function () {
+        $(document).on("click", ".btn-presence", function () {
+            const cin = $(this).data("cin");
+
+            $.get("/Admin/generateNumDossier", { cin: cin }, function (response) {
+                if (response.success) {
+                    alert(response.message);
+
+                    // Trouver la ligne correspondante dans la grille/table
+                    const row = $(`.btn-presence[data-cin='${cin}']`).closest("tr");
+
+                    // Mettre à jour la colonne "Présence"
+                    row.find("td").each(function () {
+                        if ($(this).text().trim() === "Non") {
+                            $(this).text("Oui");
+                        }
+                    });
+
+                    // Mettre à jour le numéro de dossier, si applicable
+
+                }
+            });
+        });
+    });
+
+</script>
+<script>
+    $(document).ready(function () {
+        document.querySelectorAll(".mvc-grid").forEach(element => new MvcGrid(element));
+
+        // Fonction pour exporter en Excel
+        $("#exportExcel").click(function () {
+            // Sélectionner les lignes visibles de la grille
+            const rows = document.querySelectorAll("#mvc-grid tbody tr");
+            const data = [];
+
+            // Parcourir chaque ligne de la table
+            rows.forEach(row => {
+                const presence = row.cells[6]?.textContent.trim(); // Colonne "Présence"
+                if (presence === "Oui") { // Filtrer les présents
+                    const rowData = {
+                        Nom: row.cells[0]?.textContent.trim(),
+                        Prenom: row.cells[1]?.textContent.trim(),
+                        Sexe: row.cells[2]?.textContent.trim(),
+                        Filiere: row.cells[3]?.textContent.trim(),
+                        CIN: row.cells[4]?.textContent.trim(),
+                        Num_dossier: row.cells[5]?.textContent.trim()
+                    };
+                    data.push(rowData);
+                }
+            });
+
+            if (data.length === 0) {
+                alert("Aucun candidat présent à exporter.");
+                return;
+            }
+
+            // Générer un fichier Excel avec SheetJS
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Candidats Présents");
+            XLSX.writeFile(workbook, "Candidats_Presents.xlsx");
+        });
+    });
+</script>

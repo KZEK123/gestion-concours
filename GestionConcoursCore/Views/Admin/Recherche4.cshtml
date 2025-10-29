@@ -1,0 +1,145 @@
+﻿@using NonFactors.Mvc.Grid
+@model IEnumerable<GestionConcoursCore.Models.SearchModel3>
+@{
+    ViewData["Title"] = "Recherche4";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<head>
+    <link href="~/css/mvc-grid/mvc-grid.css" rel="stylesheet" />
+</head>
+
+<div class="container-fluid">
+    <h4 class="font-weight-bold text-center pt-3 pb-5">Recherche du 4ème année</h4>
+    <div class="form-group row">
+        <label class="col-md-4 col-form-label">Filière :</label>
+        <div class="col-md-8">
+            <select class="form-control" name="filiere" id="filiere">
+                <option value="" selected>Choisir la filière</option>
+                <option value="Informatique">Informatique</option>
+                <option value="GTR">GTR</option>
+                <option value="Industriel">Industriel</option>
+                <option value="GPMC">GPMC</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="col-md-3 offset-2 mt-5 mb-4">
+    </div>
+</div>
+<div class="mt-4">
+    @(Html
+        .Grid(Model)
+        .Build(columns =>
+        {
+            columns.Add(model => model.Cne).Titled("CNE");
+            columns.Add(model => model.Nom).Titled("Nom");
+            columns.Add(model => model.Prenom).Titled("Prénom");
+            columns.Add(model => model.Sexe).Titled("Sexe");
+            columns.Add(model => model.NoteBac).Titled("Note Bac");
+            columns.Add(model => model.Type_dip).Titled("Type Diplôme");
+            columns.Add(model => model.Specialite).Titled("Spécialité Diplôme");
+            columns.Add(model => model.Note1).Titled("Note 1");
+            columns.Add(model => model.Note2).Titled("Note 2");
+            columns.Add(model => model.Note3).Titled("Note 3");
+            columns.Add(model => model.Note4).Titled("Note 4");
+            columns.Add(model => model.Dossier).Titled("Dossier");
+            columns.Add(model => model.Convoque).Titled("Convoqué");
+            columns.Add(model => model.Filiere).Titled("Filière");
+            columns.Add(model => model.Admis).Titled("Admis");
+            columns.Add(model => model.NonConforme).Titled("Non Conforme");
+
+            // Nouvelle colonne pour le lien PDF
+            columns.Add(model => model.PdfLien)
+            .Titled("Dossier PDF")
+            .RenderedAs(model => $"<a href='{model.PdfLien}' class='btn btn-secondary'>Afficher PDF</a>")
+            .Encoded(false);
+
+            columns.Add(model => model.Cne)
+            .Titled("Conforme")
+            .RenderedAs(model => $"<button class='btn btn-info conformBtn' data-cne='{model.Cne}'>Conforme</button>")
+            .Encoded(false);
+
+            columns.Add(model => model.Cne)
+            .Titled("Delete")
+            .RenderedAs(model => $"<button class='btn btn-danger deleteBtn' data-cne='{model.Cne}'>Delete</button>")
+            .Encoded(false);
+        })
+        .Pageable(pager => pager.RowsPerPage = 3)
+        .Filterable()
+        .Sortable()
+        .Id("mvc-grid")
+        )
+</div>
+<!-- /.container-fluid -->
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="~/js/mvc-grid/mvc-grid.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Initialisation de la grille
+        document.querySelectorAll(".mvc-grid").forEach(element => new MvcGrid(element));
+
+        // Gestionnaire pour le bouton "Conforme"
+        document.body.addEventListener("click", function (event) {
+            if (event.target.classList.contains("conformBtn")) {
+                const cne = event.target.getAttribute("data-cne");
+                const niveau = 4; // Exemple : niveau hardcodé
+                toggleConforme(cne, niveau);
+            }
+        });
+
+        // Gestionnaire pour le bouton "Delete"
+        document.body.addEventListener("click", function (event) {
+            if (event.target.classList.contains("deleteBtn")) {
+                const cne = event.target.getAttribute("data-cne");
+                const niveau = 4; // Exemple : niveau hardcodé
+                deleteStudent(cne, niveau);
+            }
+        });
+
+        // Fonction pour basculer le statut de conformité
+        function toggleConforme(cne, niveau) {
+            fetch(`/Admin/conformeStudent?cne=${cne}&niveau=${niveau}`, {
+                method: 'POST',
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert("Une erreur s'est produite.");
+                    }
+                })
+                .catch(error => console.error("Erreur:", error));
+        }
+
+        // Fonction pour supprimer un étudiant
+        function deleteStudent(cne, niveau) {
+            if (confirm("Êtes-vous sûr de vouloir supprimer cet étudiant ?")) {
+                fetch(`/Admin/deleteStudent?cne=${cne}&niveau=${niveau}`, {
+                    method: 'POST',
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert(data.message);
+                            location.reload();
+                        } else {
+                            alert("Une erreur s'est produite.");
+                        }
+                    })
+                    .catch(error => console.error("Erreur:", error));
+            }
+        }
+    });
+</script>
+<script>
+    document.getElementById("filiere").addEventListener("change", function () {
+        const filiere = this.value;
+        const url = `/Admin/Recherche4?filiere=${filiere}`;
+        window.location.href = url;
+    });
+</script>

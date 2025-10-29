@@ -1,0 +1,384 @@
+﻿@model GestionConcoursCore.ViewModels.DiplomeModel
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    DateTime dateLimite = ViewBag.DateLimite;
+    DateTime aujourdHui = DateTime.Now;
+}
+
+
+<div class="page-content-wrapper-inner" style="font-family:'Arial Rounded MT';">
+    <div class="content-viewport">
+        <div class="container-fluid">
+            <!-- USER DATA-->
+            <div class="user-data m-b-40">
+                <div class="col-md-12 register-right">
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+
+
+
+                            <hr class="col-md-8 offset-md-2 mb-5" />
+
+
+                            @if (!string.IsNullOrEmpty(@ViewBag.DipPdf))
+                            {
+                                <div style="text-align: center;">
+                                    <a id="pdfLinkDip" href="@Url.Content("../NewFolder1/" + @ViewBag.DipPdf)" target="_blank">Ouvrir le fichier diplome Pdf</a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div style="text-align: center;">
+                                    <span id="noPdfMessageDip">Aucun fichier Diplome PDF disponible.</span>
+                                </div>
+                            }
+
+                            <div class="offset-2">
+                                <div class="row">
+                                    <div class="col-md-8 mb-3 showcase_content_area">
+                                        <div class="custom-file">
+                                            <input type="file" class="form-control custom-file-input" id="pdfInputDip" name="DipPdfUpload" accept=".pdf">
+                                            <label class="custom-file-label" for="pdfInputDip">Choisir un fichier PDF pour Diplome</label>
+                                        </div>
+                                        <br />
+                                    </div>
+                                    <br />
+                                    <div class="col-xl-2 col-lg-3">
+                                        <button class="btn btn-success px-4 btn-rounded" id="uploadPdfButtonDip">Upload fichier</button>
+                                    </div>
+                                </div>
+                            </div><br />
+
+
+
+
+
+
+                            @using (Html.BeginForm("ModifierDiplome", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                            {
+                                @Html.HiddenFor(model => model.Cne)
+                                <div class="row register-form " style="padding-bottom: 40px">
+                                    <div class="col-md-8 offset-2 ">
+                                        <h2 class="title-3 mb-4 mt-4 text-center text-warning font-weight-bold">
+                                            <i class="mdi mdi-certificate link-icon mr-4"></i>
+                                            Informations sur Diplômes et Notes
+                                        </h2>
+                                        <hr class="col-md-12  mb-5" />
+                                        <div class="form-group">
+                                            <h4 class="register-heading text-success">Diplome obtenu</h4><br />
+
+                                            @if (ViewBag.niveau == 3)
+                                            {
+
+                                                @Html.DropDownListFor(model => model.Type,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="DUT", Value="DUT"},
+                                                   new SelectListItem{Text="DEUG", Value="DEUG"},
+                                                   new SelectListItem{Text="Liscence Professionnelle - DUT", Value="Lic.pro-DUT"},
+                                                   new SelectListItem{Text="Liscence Professionnelle - DEUG", Value="Lic.pro-DEUG"},
+                                                   new SelectListItem{Text="Liscence Fondamentale - DUT", Value="Lic.fnd-DUT"},
+                                                   new SelectListItem{Text="Liscence Fondamentale - DEUG", Value="Lic.fnd-DEUG"},
+                                                   new SelectListItem{Text="Liscence ST - DUT", Value="Lic.st-DUT"},
+                                                   new SelectListItem{Text="Liscence ST - DEUG", Value="Lic.st-DEUG"}
+                                                }
+                                                , "-- Choix de type du Diplôme --", htmlAttributes: new { @class = "form-control " })
+                                            }
+                                            else
+                                            {
+                                                @Html.DropDownListFor(model => model.Type,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="Liscence Professionnelle", Value="Lic.pro"},
+                                                   new SelectListItem{Text="Liscence Fondamentale", Value="Lic.fnd"},
+                                                   new SelectListItem{Text="Liscence Sciences et Techniques", Value="Lic.st"}
+                                                }
+                                                , "-- Choix de type du Diplôme --", htmlAttributes: new { @class = "form-control " })
+                                            }
+
+                                            @Html.ValidationMessageFor(model => model.Type, "", new { @class = "text-danger" })
+
+
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.EditorFor(model => model.Specialite, "Specialité", new { htmlAttributes = new { @class = "form-control", @placeholder = "Specialité" } })
+                                            @Html.ValidationMessageFor(model => model.Specialite, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="form-group">
+
+                                            @Html.EditorFor(model => model.NoteDiplome, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note diplome" } })
+                                            @Html.ValidationMessageFor(model => model.NoteDiplome, "", new { @class = "text-danger" })
+
+                                        </div>
+                                        <div class="form-group">
+
+                                            @Html.DropDownListFor(model => model.Etablissement,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="École Supérieure de Technologie EST", Value="EST"},
+                                                   new SelectListItem{Text="Faculté des Sciences et Techniques FST", Value="FST"},
+                                                   new SelectListItem{Text="Faculté Polydisciplinaire FP", Value="FP"},
+                                                   new SelectListItem{Text="Faculté des Sciences FS", Value="FS"}
+                                                }
+                                                , "-- Choix d'Etablissement --", htmlAttributes: new { @class = "form-control " })
+                                            @Html.ValidationMessageFor(model => model.Etablissement, "", new { @class = "text-danger" })
+
+                                        </div>
+                                        <div class="form-group mb-0">
+                                            @Html.EditorFor(model => model.VilleObtention, new { htmlAttributes = new { @class = "form-control", @placeholder = "Ville Obtention" } })
+                                            @Html.ValidationMessageFor(model => model.VilleObtention, "", new { @class = "text-danger" })
+                                            <br /><br />
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="row">
+
+                                    <h3 class="col-11 offset-1 mb-1 text-success">Notes semestrielles</h3>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3 offset-sm-1 mt-3">
+
+                                        @Html.DropDownListFor(model => model.AnneUni1,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="2014/2015", Value="2014/2015"},
+                                                   new SelectListItem{Text="2015/2016", Value="2015/2016"},
+                                                   new SelectListItem{Text="2016/2017", Value="2016/2017"},
+                                                   new SelectListItem{Text="2017/2018", Value="2017/2018"},
+                                                   new SelectListItem{Text="2018/2019", Value="2018/2019"}
+                                                }
+                                                , "Année universitaire 1", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.AnneUni1, "", new { @class = "text-danger" })
+                                        <br />
+                                        @Html.DropDownListFor(model => model.AnneUni2,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="2015/2016", Value="2015/2016"},
+                                                   new SelectListItem{Text="2016/2017", Value="2016/2017"},
+                                                   new SelectListItem{Text="2017/2018", Value="2017/2018"},
+                                                   new SelectListItem{Text="2018/2019", Value="2018/2019"},
+                                                   new SelectListItem{Text="2019/2020", Value="2019/2020"}
+                                                }
+                                                , "Année universitaire 2", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.AnneUni2, "", new { @class = "text-danger" })
+                                        <br />
+                                        @Html.DropDownListFor(model => model.AnneUni3,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="2015/2016", Value="2015/2016"},
+                                                   new SelectListItem{Text="2016/2017", Value="2016/2017"},
+                                                   new SelectListItem{Text="2017/2018", Value="2017/2018"},
+                                                   new SelectListItem{Text="2018/2019", Value="2018/2019"},
+                                                   new SelectListItem{Text="2019/2020", Value="2019/2020"}
+                                                }
+                                                , "Année universitaire 3", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.AnneUni3, "", new { @class = "text-danger" })
+
+                                        <br />
+
+
+                                        <div class="dropDownSelect2"></div>
+                                    </div>
+                                    <div class="col-sm-3 mt-3">
+
+                                        @Html.DropDownListFor(model => model.Redoublant1,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="Oui", Value="Oui"},
+                                                   new SelectListItem{Text="Non", Value="Non"}
+                                                }
+                                                , "Redoublant", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.Redoublant1, "", new { @class = "text-danger" })
+                                        <br />
+
+                                        @Html.DropDownListFor(model => model.Redoublant2,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="Oui", Value="Oui"},
+                                                   new SelectListItem{Text="Non", Value="Non"}
+                                                }
+                                                , "Redoublant", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.Redoublant2, "", new { @class = "text-danger" })
+                                        <br />
+
+                                        @Html.DropDownListFor(model => model.Redoublant3,
+                                                new List<SelectListItem>
+                                                {
+                                                   new SelectListItem{Text="Oui", Value="Oui"},
+                                                   new SelectListItem{Text="Non", Value="Non"}
+                                                }
+                                                , "Redoublant", htmlAttributes: new { @class = "form-control " })
+                                        @Html.ValidationMessageFor(model => model.Redoublant3, "", new { @class = "text-danger" })
+
+
+                                    </div>
+
+                                    <div class="col-sm-2 mt-3">
+
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre1, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S1" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre1, "", new { @class = "text-danger" })
+                                        </div>
+                                        <br />
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre3, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S3" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre3, "", new { @class = "text-danger" })
+                                        </div>
+                                        <br />
+
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre5, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S5" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre5, "", new { @class = "text-danger" })
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-sm-2 mt-3">
+
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre2, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S2" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre2, "", new { @class = "text-danger" })
+                                        </div>
+                                        <br />
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre4, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S4" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre4, "", new { @class = "text-danger" })
+                                        </div>
+                                        <br />
+
+                                        <div>
+                                            @Html.EditorFor(model => model.Semestre6, new { htmlAttributes = new { @class = "form-control", @placeholder = "Note S6" } })
+                                            @Html.ValidationMessageFor(model => model.Semestre6, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-8 offset-2">
+                                    <div class="form-group text-center">
+                                        <br /><br />
+
+                                        @if (aujourdHui > dateLimite)
+                                        {
+                                            <div class="alert alert-warning" role="alert">
+                                                La date limite d'inscription est passée. Vous ne pouvez plus mettre à jour.
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-rounded"
+                                                    id="maj"
+                                                    style="width:180px">
+                                                Mettre à jour
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+
+
+
+                                <br /><br />
+
+
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+
+        traitement();
+
+        $("#Type").change(function () {
+
+            traitement();
+
+        });
+
+
+        function traitement() {
+            if (@ViewBag.niveau == 3) {
+
+                var select = $("#Type").children("option:selected").val();
+                if (select == "DUT" || select == "DEUG") {
+                    $("#Semestre6").hide();
+                    $("#Semestre5").hide();
+                    $("#AnneUni3").hide();
+                    $("#Redoublant3").hide();
+                    $("#Semestre5").val("0");
+                    $("#Semestre6").val("0");
+                    $("#Redoublant3").val("");
+                    $("#AnneUni3").val("");
+                }
+                else {
+                    $("#Semestre6").show();
+                    $("#Semestre5").show();
+                    $("#AnneUni3").show();
+                    $("#Redoublant3").show();
+                }
+
+            }
+        }
+
+    });
+</script>
+
+
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#pdfInputDip').on('change', function () {
+            var fileName = $(this).val().split("\\").pop();
+            $(this).next('.custom-file-label').html(fileName); // Met à jour le label
+        });
+
+        $("#uploadPdfButtonDip").click(function () {
+            var file = $("#pdfInputDip").get(0).files[0];
+            if (!file) {
+                alert("Veuillez sélectionner un fichier avant de télécharger.");
+                return; // Ne pas continuer si aucun fichier n'est sélectionné
+            }
+
+            var formData = new FormData();
+            formData.set("file", file, file.name);
+
+            $.ajax({
+                url: "/Home/DipPdf", // Assurez-vous que cette URL est correcte
+                method: "post",
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    console.log(response);
+                    if (response && response !== "aucunPDFDip.jpg") {
+                        $("#pdfLinkDip").attr("href", "../../NewFolder1/" + response); // Met à jour le lien
+                        $("#pdfLinkDip").show(); // Affiche le lien
+                        $("#noPdfMessageDip").hide(); // Cache le message d'absence de fichier
+                    } else {
+                        alert("Erreur lors du téléchargement du fichier.");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("Une erreur s'est produite : " + textStatus);
+                }
+            });
+        });
+    });
+</script>
+
+

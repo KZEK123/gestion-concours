@@ -1,0 +1,148 @@
+﻿@{
+    ViewBag.Title = "Selection 3eme annee";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    table.center {
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="align-content-center">
+        <h3 class="font-weight-bold text-center pt-3 pb-5" id="title">Sélection des candidats 3ème année</h3>
+        <div class="row mb-4 justify-content-center">
+            <div class="col-md-7">
+                <div class="form-horizontal">
+                    <form id="formConf">
+                        <div class="form-group row">
+                            <label class="col-md-4 col-form-label">Filière : </label>
+                            <div class="col-md-8">
+                                <select class="form-control" name="Filiere" id="FiliereSelect" onchange="selected()">
+                                    <option selected value="0">Choisir la filière</option>
+                                    <option value="informatique">Génie Info</option>
+                                    <option value="gtr">GTR</option>
+                                    <option value="industriel">Industriel</option>
+                                    <option value="gpmc">GPMC</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <table class="table table-bordered center" id="tableSelection">
+            <thead class="table-primary">
+                <tr>
+                    <th class="text-center">N</th>
+                    <th class="text-center">Dossier</th>
+                    <th class="text-center">Cin</th>
+                    <th class="text-center">Nom</th>
+                    <th class="text-center">Prénom</th>
+                    <th class="text-center">Diplôme</th>
+                    <th class="text-center">Filière</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Conteneur des toasts -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="statusToast" class="toast align-items-center text-white bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap 5 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function selected() {
+        var f = $("#FiliereSelect").val();
+         console.log("Filière sélectionnée :", f);
+        $.get("/Admin/getEtudiantByFiliereTest3", { filiere: f }, function (data) {
+            var num = 0;
+            $('#tbody').empty();
+
+            console.log("Données reçues :", data);
+
+            data.forEach(function (element) {
+                num++;
+                $('#tbody').append(
+                    '<tr>' +
+                    '<td>' + num + '</td>' +
+                    '<td>' + element.num_dossier + '</td>' +
+                    '<td>' + element.cin + '</td>' +
+                    '<td>' + element.nom + '</td>' +
+                    '<td>' + element.prenom + '</td>' +
+                    '<td>' + element.diplome + '</td>' +
+                    '<td>' + element.filiere + '</td>' +
+                    '<td class="text-center">' +
+                    '<div class="dropdown">' +
+                    '<button class="btn btn-info btn-sm dropdown-toggle" type="button" id="dropdownMenuButton_' + element.cne + '" data-bs-toggle="dropdown" aria-expanded="false">Choisir</button>' +
+                    '<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton_' + element.cne + '">' +
+                    '<li><a class="dropdown-item action-choice" href="#" data-cne="' + element.cne + '" data-choice="selected">Sélectionné</a></li>' +
+                    '<li><a class="dropdown-item action-choice" href="#" data-cne="' + element.cne + '" data-choice="waiting">Liste d\'attente</a></li>' +
+                    '<li><a class="dropdown-item action-choice" href="#" data-cne="' + element.cne + '" data-choice="not-selected">Non sélectionné</a></li>' +
+                    '</ul>' +
+                    '</div>' +
+                    '</td>' +
+                    '</tr>'
+                );
+            });
+        }).fail(function (jqXHR, textStatus, errorThrown) {
+            console.error("Erreur AJAX :", textStatus, errorThrown);
+        });
+    }
+
+    $(document).ready(function () {
+        $(document).on("click", ".action-choice", function (e) {
+            e.preventDefault();
+
+            var cne = $(this).data("cne");
+            var choice = $(this).data("choice");
+
+            var button = $(this).closest(".dropdown").find("button");
+            button.text($(this).text());
+
+            $.ajax({
+                url: '/Admin/UpdateSelectionStatus',
+                type: 'POST',
+                data: { cne: cne, status: choice },
+                success: function (response) {
+                    // Afficher le message de succès dans le toast
+                    $("#toastMessage").text(response.message || "Statut mis à jour avec succès !");
+                    var toast = new bootstrap.Toast(document.getElementById("statusToast"));
+                    toast.show();
+                },
+                error: function () {
+                    // Afficher un message d'erreur dans le toast
+                    $("#toastMessage").text("Une erreur est survenue !");
+                    var toast = new bootstrap.Toast(document.getElementById("statusToast"));
+                    toast.show();
+                }
+            });
+        });
+    });
+</script>
